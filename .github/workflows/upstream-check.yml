@@ -127,7 +127,7 @@ jobs:
       - run: python scripts/check_upstream.py --write
       # GH_PAT, not GITHUB_TOKEN: a PR that GITHUB_TOKEN opens starts no
       # workflows, so its required checks would never report.
-      - uses: zimmertr/yggdrasil/actions/open-pr@c95a2e5f8985b37af8051ff79b49a39609e5ca95 # v3.1.8
+      - uses: zimmertr/yggdrasil/actions/open-pr@70ed1e474f86fd1805d794b65ef59e449343d42b # v3.1.9
         with:
           token: ${{ secrets.GH_PAT }}
           branch: chore/upstream-copies
