@@ -7,7 +7,7 @@ TRIVY_IMAGE  := aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6
 HADOLINT     := hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d
 # The helm-unittest image yggdrasil's chart module runs (record 0060 there).
 # It carries Helm too, so the lint and render below use it as well.
-HELM_UNITTEST := helmunittest/helm-unittest:4.3.0-1.2.1@sha256:28ea86c3e0b07f501f0c2e9c08b9f41e240f4a4b571cb5106b36cf0f0607e989
+HELM_UNITTEST := helmunittest/helm-unittest:4.3.0-1.2.1@sha256:fed74186027b67cbed51e5d8609a1decd5306d8d34815a25a2cc05fe6627ef38
 # Headless Chrome, for drawing docs/social-preview.png.
 CHROME_IMAGE := zenika/alpine-chrome:124@sha256:eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d
 IMAGE        := hevy-garmin-sync:dev
