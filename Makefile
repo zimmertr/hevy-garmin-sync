@@ -2,7 +2,7 @@
 # in an image pinned by digest that Renovate moves (yggdrasil's preset);
 # nothing installs on the workstation (docs/DEVELOPMENT.md).
 
-PYTHON_IMAGE := python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
+PYTHON_IMAGE := python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 TRIVY_IMAGE  := aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
 HADOLINT     := hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d
 # The helm-unittest image yggdrasil's chart module runs (record 0060 there).
