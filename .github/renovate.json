@@ -60,6 +60,17 @@
       ],
       "depNameTemplate": "python",
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "The version in each row of NOTICES.md's table of what the image bundles. pip-compile moves the pin in requirements.in and both locks, and a test fails the PR when the table disagrees, so the row moves on the same branch.",
+      "managerFilePatterns": [
+        "/^NOTICES\\.md$/"
+      ],
+      "matchStrings": [
+        "\\| \\[(?<depName>[^\\]]+)\\]\\([^)]*\\) \\| (?<currentValue>\\S+) \\| [^|\\n]+ \\|"
+      ],
+      "datasourceTemplate": "pypi"
     }
   ]
 }

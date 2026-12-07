@@ -101,6 +101,8 @@ class LockTest(unittest.TestCase):
         config = json.loads((REPO / ".github" / "renovate.json").read_text())
         versions: dict[str, str] = {}
         for manager in config["customManagers"]:
+            if manager.get("depNameTemplate") != "python":
+                continue
             patterns = [re.compile(p.strip("/")) for p in manager["managerFilePatterns"]]
             # Renovate writes a named group as (?<name>...), Python as (?P<name>...).
             strings = [re.compile(s.replace("(?<", "(?P<")) for s in manager["matchStrings"]]

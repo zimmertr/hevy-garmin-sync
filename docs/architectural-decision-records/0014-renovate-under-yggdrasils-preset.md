@@ -17,6 +17,7 @@
 - `make lock` pins pip-tools 7.6.2, and both locks are recompiled with it.
 - `ghcr.io/zimmertr/hevy-garmin-sync` is off, so the version in `compose.yaml` moves by hand with the README's.
 - A Python minor moves in one PR, the `Python` group, and still waits for TJ (TJ, 2026-11-13: "I will never update anything by hand"). Two regex rules read the versions no Renovate manager does: `python_version` in `mypy.ini`, and the Python in each lock's header, which is the one Renovate recompiles that lock under. The `Makefile`'s images move through the preset's Makefile rule (yggdrasil record 0060).
+- A third regex rule reads each row of `NOTICES.md`'s table of what the image bundles, as a PyPI package under the name `requirements.in` pins it by, so a direct pin and its row move in one PR (TJ, 2026-12-07).
 - `.github/dependabot.yml` and `dependabot-auto-merge.yml` are gone. Dependabot's alerts and security updates stay on.
 
 ## Evidence
@@ -25,6 +26,7 @@
 - 2026-11-11: Renovate 44.221.6, run against this repo in its own image with `--platform=local`, listed `requirements.in` with the lock files `requirements.txt` and `requirements-dev.txt`, and `requirements-dev.in` with `requirements-dev.txt`. It held ruff 0.17.4, six days old, as pending. That run looks updates up and opens nothing, so a recompiled lock from Renovate itself is still unseen.
 - The same run proposed `compose.yaml`'s image from 0.3.0 to 0.8.3 as a minor, which would merge itself.
 - 2026-11-13: Renovate 44.200.0's full dry run, over a copy with every Python pin set back to 3.14, put nine updates to 3.15 on one branch, `renovate/python`: the `Dockerfile`, four `setup-python` versions in three workflows, the `Makefile`, `mypy.ini` and both lock headers. In a local run, the `setup-python` versions are looked up only with `GITHUB_COM_TOKEN` set.
+- 2026-12-07: PR #130, garminconnect 0.3.20 to 0.3.21, was the first move of a direct pin since `NOTICES.md` got its table. Renovate changed `requirements.in` and both locks, `test_the_table_matches_requirements_in` failed, and the PR sat with its merge armed. Whether Renovate puts the row's edit on the pin's branch is unseen until it next runs on that PR.
 
 ## Alternatives rejected
 
@@ -35,6 +37,7 @@
 ## Consequences
 
 - A pin in `requirements.in` moves both locks in one PR. `test_the_dev_lock_installs_what_the_image_installs` fails a PR that moves only one.
+- A row in `NOTICES.md` that Renovate's rule can't read, or reads under another name, fails `test_renovate_moves_every_row_with_its_pin`.
 - A lock compiled with an older pip-tools gets `--no-index` back, and `test_renovate_can_read_each_locks_header` fails it.
 - A Renovate merge is a release that deploys, as a Dependabot merge was ([0005](0005-releases-deploy-through-the-live-folder.md)).
 - The `AUTO_MERGE_PAT` secret is unused.
