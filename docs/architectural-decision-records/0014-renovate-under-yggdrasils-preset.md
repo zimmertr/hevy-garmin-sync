@@ -26,7 +26,7 @@
 - 2026-11-11: Renovate 44.221.6, run against this repo in its own image with `--platform=local`, listed `requirements.in` with the lock files `requirements.txt` and `requirements-dev.txt`, and `requirements-dev.in` with `requirements-dev.txt`. It held ruff 0.17.4, six days old, as pending. That run looks updates up and opens nothing, so a recompiled lock from Renovate itself is still unseen.
 - The same run proposed `compose.yaml`'s image from 0.3.0 to 0.8.3 as a minor, which would merge itself.
 - 2026-11-13: Renovate 44.200.0's full dry run, over a copy with every Python pin set back to 3.14, put nine updates to 3.15 on one branch, `renovate/python`: the `Dockerfile`, four `setup-python` versions in three workflows, the `Makefile`, `mypy.ini` and both lock headers. In a local run, the `setup-python` versions are looked up only with `GITHUB_COM_TOKEN` set.
-- 2026-12-07: PR #130, garminconnect 0.3.20 to 0.3.21, was the first move of a direct pin since `NOTICES.md` got its table. Renovate changed `requirements.in` and both locks, `test_the_table_matches_requirements_in` failed, and the PR sat with its merge armed. Whether Renovate puts the row's edit on the pin's branch is unseen until it next runs on that PR.
+- 2026-12-07: PR #130, garminconnect 0.3.20 to 0.3.21, was the first move of a direct pin since `NOTICES.md` got its table. Renovate changed `requirements.in` and both locks, `test_the_table_matches_requirements_in` failed, and the PR sat with its merge armed. With the rule merged, Renovate's next run added the row's edit in `NOTICES.md` to that PR, on the pin's own branch, and it passed and merged itself.
 
 ## Alternatives rejected
 
