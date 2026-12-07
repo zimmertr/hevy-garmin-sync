@@ -17,7 +17,7 @@ The direct pins in `requirements.in`, with the license of each; a test holds thi
 
 | Software | Version | License |
 |---|---|---|
-| [garminconnect](https://github.com/cyberjunky/python-garminconnect) | 0.3.20 | MIT License |
+| [garminconnect](https://github.com/cyberjunky/python-garminconnect) | 0.3.21 | MIT License |
 | [requests](https://github.com/psf/requests) | 2.34.2 | Apache License 2.0 |
 | [tzdata](https://github.com/python/tzdata) | 2026.6 | Apache License 2.0 |
 
