@@ -76,6 +76,7 @@ What this repo adds:
 | `pip_requirements` is off | It would bump a lock's pin without recompiling its hashes |
 | A Python minor is one group, `Python` | Without it each file's move is its own PR, and the image, the workflows and mypy would disagree on Python until the last one merged |
 | `mypy.ini`'s `python_version` and each lock header's Python are read as `python` | No Renovate manager reads either. The header's Python is the one Renovate recompiles that lock under, so the next recompile after a Python minor runs on the new one |
+| Each row of `NOTICES.md`'s table is read as a PyPI package | `pip-compile` moves the pin and both locks but not the table, and `test_the_table_matches_requirements_in` fails a PR where they disagree. Read under the pin's own name, the row moves in the same PR |
 | `ghcr.io/zimmertr/hevy-garmin-sync` is off | `compose.yaml` runs this repo's own image. It takes the version from `.env`, so there is nothing to bump, but a bump would merge, release a new version and be proposed again, so the rule stays as a guard |
 
 Renovate recompiles a lock with the command in its header, so the header must hold only options Renovate knows. pip-tools 7.5.3 wrote `--no-index` there, which Renovate refuses; `make lock` pins 7.6.2, which doesn't.

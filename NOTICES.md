@@ -13,7 +13,7 @@ hevy-garmin-sync itself is licensed under the [MIT License](LICENSE). This file 
 
 ## Bundled in the image
 
-The direct pins in `requirements.in`, with the license of each; a test holds this table to that file. The release's SBOM is the full list, including the Debian packages under the base image ([docs/SBOM.md](docs/SBOM.md)).
+The direct pins in `requirements.in`, with the license of each; a test holds this table to that file, and Renovate moves a row with its pin. The release's SBOM is the full list, including the Debian packages under the base image ([docs/SBOM.md](docs/SBOM.md)).
 
 | Software | Version | License |
 |---|---|---|
