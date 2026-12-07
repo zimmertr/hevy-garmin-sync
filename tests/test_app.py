@@ -1092,7 +1092,7 @@ class MainTest(unittest.TestCase):
         ):
             self.assertEqual(app.main(env, self.err), 0)
         run.assert_called_once_with()
-        self.assertRegex(logs.output[0], r"hevy-garmin-sync \S+ \(Hevy compatibility 3\.2\.8\)$")
+        self.assertRegex(logs.output[0], r"hevy-garmin-sync \S+ \(Hevy compatibility 3\.3\.0\)$")
         self.assertIs(self.server.call_args.args[1]._newest_hevy, app_store.newest_hevy)
         self.assertIn("HEVY_API_KEY: set", logs.output[1])
         self.assertNotIn("made-up-key", "\n".join(logs.output))
