@@ -493,15 +493,16 @@ class WeightTest(TrainerCase):
                 self.private.units = reply
                 self.assertEqual(self.said()[-1], "Side Bend (Dumbbell): 40 lbs, up")
 
-    def test_warm_ups_carry_the_rep_range_and_a_weight_and_a_third_one_no_weight(self) -> None:
+    def test_warm_ups_carry_the_rep_range_a_rung_down_and_a_weight_and_a_third_one_no_weight(self) -> None:
+        # Since Hevy 3.3.0 a warm-up is a rung below its working sets: 8-12 under 10-12 (F-22).
         self.one(trainer_exercise("T-SIDE-BEND", warmups=3))
         self.log(TUESDAY, {"T-SIDE-BEND": [logged_set(40, 10)] * 3})
         self.assertEqual(
             self.sets()[:4],
             (
-                Set(kind="warmup", rep_range=(10, 12), weight_kg=15 / LB),
-                Set(kind="warmup", rep_range=(10, 12), weight_kg=25 / LB),
-                Set(kind="warmup", rep_range=(10, 12)),
+                Set(kind="warmup", rep_range=(8, 12), weight_kg=15 / LB),
+                Set(kind="warmup", rep_range=(8, 12), weight_kg=25 / LB),
+                Set(kind="warmup", rep_range=(8, 12)),
                 Set(rep_range=(10, 12), weight_kg=40 / LB),
             ),
         )
@@ -511,7 +512,8 @@ class WeightTest(TrainerCase):
         self.assertEqual(self.said(), ["Lying Leg Raise: 10-12 reps, new exercise"])
         self.log(TUESDAY, {"T-LEG-RAISE": [logged_set(None, 5)] * 3})
         self.assertEqual(self.said(), ["Lying Leg Raise: 8-12 reps, down"])
-        self.assertEqual(self.sets(), (Set(kind="warmup", rep_range=(8, 12)), *[Set(rep_range=(8, 12))] * 3))
+        # Its warm-up is a rung below the range the working sets got, not the program's.
+        self.assertEqual(self.sets(), (Set(kind="warmup", rep_range=(6, 8)), *[Set(rep_range=(8, 12))] * 3))
 
     def test_rest_is_the_programs_and_zero_is_none(self) -> None:
         self.one(trainer_exercise("T-SIDE-BEND", rest_seconds=0), trainer_exercise("T-GOBLET", rest_seconds=150))

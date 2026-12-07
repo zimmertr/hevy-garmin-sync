@@ -264,9 +264,10 @@ class Trainer:
         repeated = prescription.repeated if prescription else ()
         set_count = int(planned.get("set_count") or 0)
 
+        # Since Hevy 3.3.0 a warm-up is a rung below the working sets' range; until then it had theirs (F-22).
+        warmup_range = rules.warmup_rep_range(rep_range) if rep_range else None
         warmup_sets = [
-            # The Hevy app gives a warm-up the working sets' rep range too (TJ, 2026-11-13).
-            Set(kind="warmup", rep_range=rep_range, weight_kg=warmups_kg[i] if i < len(warmups_kg) else None)
+            Set(kind="warmup", rep_range=warmup_range, weight_kg=warmups_kg[i] if i < len(warmups_kg) else None)
             for i in range(int(planned.get("warmup_set_count") or 0))
         ]
         if repeated:

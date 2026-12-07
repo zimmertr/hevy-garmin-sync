@@ -21,7 +21,7 @@ What you see when it runs, and what to do when it breaks.
 
   The watch's own screens always show Garmin's name for the exercise, because Garmin drops any other name the app sends, so the note is where Hevy's shows. The type is `Warm Up Set`, `Normal Set`, `Failure Set` or `Drop Set`. The target is the reps, a time such as `0:30`, or a distance such as `22 yd`. A weight is whole unless Hevy has a fraction (`17.5 lbs`), and an assisted exercise's weight reads `Assisted 20 lbs`.
 - A Hevy Trainer exercise logged by weight and distance, such as Walking Lunge (Dumbbell), gets last session's weight and distance, as the Hevy app fills them in. Its set ends when you press Lap.
-- A warm-up gets the same rep range as the sets after it, as the Hevy app shows it. Like every set with reps, it waits for the Lap press.
+- A Hevy Trainer warm-up gets the rep range a step below the sets after it, as the Hevy app shows it since 3.3.0: 6-8 before sets of 8-12. At 4-6, the lowest, it gets the same range. Like every set with reps, it waits for the Lap press.
 - An exercise swapped in a Trainer workout reaches Garmin only when you answer "Replace permanently?" with Yes. A swap for that workout only (No) stays on your phone, and the watch keeps the old exercise ([issue 44](https://github.com/zimmertr/hevy-garmin-sync/issues/44)). To do the new exercise from the watch, answer Yes, and swap back after the session. Routines work the same way: only an edit to the routine itself reaches Garmin, not an exercise replaced in a workout you've started from it.
 - A unit set for one exercise in Hevy reaches Garmin at midnight, or after you save, edit or delete a workout, not within a minute. Press Sync now to send it at once.
 - A routine deleted in Hevy leaves Garmin Connect and the calendar. The copy in the watch's saved workout list stays until you delete it on the watch.
@@ -52,8 +52,8 @@ A line about one workout starts with its name in brackets, as Garmin and the wat
 | Line | Means |
 |---|---|
 | `Sync: created 2, updated 0, deleted 0, scheduled 2, unscheduled 0, failed 0` | One per full run, and one per poll that changed something |
-| `hevy-garmin-sync 0.17.0 (Hevy compatibility 3.2.8)` | The first line: the app's version, and the Hevy app version Trainer's rules match |
-| `[Hevy Trainer] Hevy 3.2.9 is out, and the app follows Hevy 3.2.8's rules. ...` | At WARNING, once per new Hevy version: Trainer's numbers may not match the Hevy app until this app catches up, so check them against it |
+| `hevy-garmin-sync 0.17.0 (Hevy compatibility 3.3.0)` | The first line: the app's version, and the Hevy app version Trainer's rules match |
+| `[Hevy Trainer] Hevy 3.3.1 is out, and the app follows Hevy 3.3.0's rules. ...` | At WARNING, once per new Hevy version: Trainer's numbers may not match the Hevy app until this app catches up, so check them against it |
 | `Nothing changed in the last hour (60 polls)` | The app is alive and Hevy didn't change |
 | `Hevy routine folder: id 42, title 'Push Pull Legs'` | At startup, every folder, for `INCLUDE_HEVY_FOLDERS` |
 | `Hevy routine: id 1a2b3c4d, title 'Mobility'` | At startup, every routine, for `INCLUDE_HEVY_ROUTINES`. Logged only once it or `INCLUDE_HEVY_FOLDERS` is set |
