@@ -108,12 +108,9 @@ class LoadableTest(unittest.TestCase):
         self.assertEqual(self.pick(57, "decrease", 60), 50)
         self.assertIsNone(self.pick(38, "decrease", 40))
 
-    def test_no_change_keeps_the_current_weight(self) -> None:
-        self.assertEqual(self.pick(52, "none", 50), 50)
-
     def test_no_dumbbells_means_no_weight(self) -> None:
         self.assertIsNone(tr.loadable(kg(50), tr.Equipment("dumbbell", "lbs")))
-        self.assertIsNone(tr.loadable(kg(50), tr.Equipment("dumbbell", "lbs"), "none", 50))
+        self.assertIsNone(tr.loadable(kg(50), tr.Equipment("dumbbell", "lbs"), "increase", 45))
 
     def test_a_machine_moves_in_steps_of_5_lb_or_2_5_kg(self) -> None:
         self.assertEqual(tr.loadable(kg(101), MACHINE, "increase"), 105)
@@ -158,6 +155,23 @@ class WeightTest(unittest.TestCase):
 
     def test_fewer_sets_than_planned_keeps_the_weight(self) -> None:
         self.assertEqual(self.result(sets(12, 12)), ("none", 35, ()))
+
+    def test_a_weight_that_stays_is_the_previous_one_whatever_the_equipment_loads(self) -> None:
+        # Since Hevy 3.3.0 (F-43). Until then a machine rounded 42.5 lb to 45, its nearest step.
+        held = [sets(12, 12, 11, weight=42.5)]
+        found = tr.next_weight(held, 3, self.RANGE, 1, MACHINE, False)
+        assert found is not None
+        self.assertEqual((found.direction, found.weight, found.warmups), ("none", 42.5, (25,)))
+        # A pair the user doesn't own, and no dumbbells at all, hold the same way.
+        self.assertEqual(self.result(sets(12, 12, 11, weight=33)), ("none", 33, ()))
+        none_owned = tr.next_weight(held, 3, self.RANGE, 1, tr.Equipment("dumbbell", "lbs"), False)
+        assert none_owned is not None
+        self.assertEqual((none_owned.direction, none_owned.weight, none_owned.warmups), ("none", 42.5, ()))
+
+    def test_a_held_weight_is_still_rounded_in_a_deload_week(self) -> None:
+        found = tr.next_weight([sets(12, 12, 11, weight=42.5)], 3, self.RANGE, 0, MACHINE, True)
+        assert found is not None
+        self.assertEqual((found.direction, found.weight), ("deload", 25))
 
     def test_only_the_latest_session_counts_and_warm_ups_are_ignored(self) -> None:
         latest = sets(5, kind="warmup", weight=10) + sets(12, 12, 12)
@@ -254,6 +268,25 @@ class WarmupTest(unittest.TestCase):
         self.assertEqual(tr.warmups(None, 2, DUMBBELLS), ())
         self.assertEqual(tr.warmups(80, 0, DUMBBELLS), ())
         self.assertEqual(tr.warmups(80, 2, tr.Equipment("dumbbell", "lbs")), ())
+
+    def test_a_warm_up_is_a_rung_below_its_working_sets(self) -> None:
+        # Since Hevy 3.3.0 (F-22): the highest rung that starts below the working range's start.
+        cases = (
+            ((8, 12), (6, 8)),
+            ((10, 12), (8, 12)),
+            ((12, 15), (8, 12)),
+            ((12, 20), (8, 12)),
+            ((6, 8), (4, 6)),
+            ((25, 30), (20, 25)),
+        )
+        for working, want in cases:
+            with self.subTest(working=working):
+                self.assertEqual(tr.warmup_rep_range(working), want)
+
+    def test_a_warm_up_with_no_rung_below_keeps_the_working_range(self) -> None:
+        # Goblet Squat, checked against the app on 2026-11-13: 4-6 on the warm-ups and the working sets.
+        self.assertEqual(tr.warmup_rep_range((4, 6)), (4, 6))
+        self.assertEqual(tr.warmup_rep_range((3, 5)), (3, 5))
 
     def test_the_program_asks_for_none_one_or_two(self) -> None:
         cases = ((None, 0), (float("inf"), 0), (-1, 0), (0, 0), (True, 0), ("2", 0), (1, 1), (1.5, 1), (2, 2), (5, 2))

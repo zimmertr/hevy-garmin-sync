@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta, tzinfo
 from typing import Any
 
 # The Hevy app version these rules match (F-48a). Raise it when a newer release's rules are in.
-HEVY_COMPATIBILITY = "3.2.8"
+HEVY_COMPATIBILITY = "3.3.0"
 LBS_PER_KG = 2.20462
 CYCLE_WEEKS = 6
 REP_LADDER = ((4, 6), (6, 8), (8, 12), (12, 15), (15, 20), (20, 25), (25, 30))
@@ -172,9 +172,7 @@ def _nearest(target: float, options: Sequence[float]) -> float | None:
 
 
 def _toward(target: float, options: Sequence[float], direction: str, current: float) -> float | None:
-    """The target if the user can load it, else the closest step from `current` in that direction."""
-    if direction == "none":
-        return current
+    """The target if the user can load it, else the closest step from `current` up (`increase`) or down."""
     exact = target if target in options else None
     if direction == "increase":
         between = [w for w in options if current < w < target]
@@ -311,9 +309,11 @@ def next_weight(
     `logs` are the exercise's sets from this template's past sessions, oldest
     first, deload weeks left out. The base is the lightest working set: 5% more
     when every set reached the top of the range, 5% less when every set fell
-    short of the bottom, the same otherwise, then rounded to the equipment. In
-    a deload week, 60% of that. Since Hevy 3.2.8, sets that all reached the top
-    at different weights keep the heaviest instead of going up.
+    short of the bottom, the same otherwise. A weight that moved is rounded to
+    the equipment. In a deload week, 60% of that. Since Hevy 3.2.8, sets that
+    all reached the top at different weights keep the heaviest instead of going
+    up. Since Hevy 3.3.0, a weight that stays is the previous one as it was
+    lifted, whatever the equipment can load (F-43).
     """
     if not logs:
         return None
@@ -324,8 +324,11 @@ def next_weight(
     base_kg = min(weights)
     if verdict == "increase" and max(weights) > base_kg:
         verdict, base_kg = "none", max(weights)
-    target_kg = base_kg * {"increase": STEP_UP, "decrease": STEP_DOWN, "none": 1.0}[verdict]
-    weight = loadable(target_kg, gear, verdict, in_unit(base_kg, gear.unit))
+    current = in_unit(base_kg, gear.unit)
+    weight: float | None = current
+    if verdict != "none":
+        target_kg = base_kg * (STEP_UP if verdict == "increase" else STEP_DOWN)
+        weight = loadable(target_kg, gear, verdict, current)
     if weight is None:
         return None
     if deload:
@@ -387,6 +390,14 @@ def _rung_up(rep_range: RepRange) -> RepRange | None:
 
 def _rung_down(rep_range: RepRange) -> RepRange | None:
     return next((rung for rung in reversed(REP_LADDER) if rung[0] < rep_range[0]), None)
+
+
+def warmup_rep_range(rep_range: RepRange) -> RepRange:
+    """A warm-up's rep range: one rung below its working sets', or theirs when no rung is below (F-22).
+
+    Since Hevy 3.3.0. Until then a warm-up had the working sets' range.
+    """
+    return _rung_down(rep_range) or rep_range
 
 
 def next_rep_range(logs: Sequence[Log], set_count: int, base: RepRange, deload: bool) -> Prescription:

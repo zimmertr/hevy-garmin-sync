@@ -2,7 +2,7 @@
 
 Hevy's servers send a Trainer program without weights, warm-up weights or a week number. The Hevy app works those out on the phone. This page writes down the rules this app follows to get the same answers, so the watch shows what the Hevy app shows. `src/hevy_garmin_sync/trainer_rules.py` is the code, and spec section 6 (F-40 to F-48) is the requirement.
 
-The rules match Hevy app 3.2.8, the version the status page and the startup log call Hevy Compatibility (`HEVY_COMPATIBILITY` in the code). Every new release is checked outside this repo, and a changed rule comes back as an issue (F-48, record 0018). Until a newer release's rules are in, the app warns about it (F-48a, below). A difference between the watch and the app is still worth an issue.
+The rules match Hevy app 3.3.0, the version the status page and the startup log call Hevy Compatibility (`HEVY_COMPATIBILITY` in the code). Every new release is checked outside this repo, and a changed rule comes back as an issue (F-48, record 0018). Until a newer release's rules are in, the app warns about it (F-48a, below). A difference between the watch and the app is still worth an issue.
 
 ## What is read
 
@@ -52,7 +52,7 @@ Only sets of type `normal` count as working sets. A missing rep count or weight 
 3. Every working set at or above the top of the rep range: base × 1.05. Since 3.2.8, when those sets were not all at one weight, the heaviest working set instead, unchanged.
 4. Every working set below the bottom of the rep range: base × 0.95.
 5. Anything else: no change.
-6. The result is rounded to a weight the user can load (below), in the exercise's unit.
+6. A weight that moved is rounded to a weight the user can load (below), in the exercise's unit. Since 3.3.0 a weight that didn't change is the previous weight as it was lifted, and nothing rounds it.
 7. In a deload week the result is then multiplied by 0.6 and rounded to the nearest loadable weight.
 
 Weights change only after a logged session, never just because the week turned. The deload multiplier is the exception: it follows the week.
@@ -86,7 +86,7 @@ Where the user's preferences list nothing, these stand in:
 
 How a target becomes a loadable weight depends on the direction:
 
-- **No change:** the previous weight, as it was. On a machine, the step nearest to it.
+- **No change:** the previous weight, as it was lifted, whatever the equipment can load. Until 3.3.0 a machine rounded it to its nearest step, so 42.5 lb became 45.
 - **Up, machine:** the next step at or above the target.
 - **Down, machine:** the next step at or below the target.
 - **Up, dumbbell or barbell:** the target if it can be loaded. If not, the heaviest loadable weight between the previous weight and the target. If there is none, the first loadable weight above the target.
@@ -100,7 +100,7 @@ A weight nothing can load gives no prescription.
 - One warm-up set: 60% of the working weight.
 - Two or more warm-up sets: 40%, then 60%. A third or later warm-up gets no weight.
 - Each is rounded to the nearest loadable weight.
-- A warm-up gets the working sets' rep range, as the Hevy app shows it on the warm-up rows.
+- Since 3.3.0 a warm-up gets the rep range one rung below its working sets' on the ladder (below): the highest rung that starts below the start of the working sets' range. So 8-12 warms up at 6-8, and 10-12, 12-15 and 12-20 warm up at 8-12. With no rung below, as for 4-6, it keeps the working sets' range. Until 3.3.0 every warm-up had the working sets' range.
 
 ## The next rep range
 
@@ -169,7 +169,7 @@ Nothing tells the app which Hevy version your phone runs. So with Hevy Trainer o
 
 On 2026-11-10 the first run against a real account gave the same weight and warm-ups as hevy-trainer-sync, the tool these rules were first written for, on all 12 weighted exercises of a two-workout program, and the same rep range on the one logged by reps.
 
-Not yet checked against the app: a new exercise's starting weight, a deload week, an account in kilograms, a barbell exercise, an exercise logged by weight and time, and the three 3.2.8 changes (the 12-20 range, its 0.60 share, and keeping the heaviest set).
+Not yet checked against the app: a new exercise's starting weight, a deload week, an account in kilograms, a barbell exercise, an exercise logged by weight and time, the three 3.2.8 changes (the 12-20 range, its 0.60 share, and keeping the heaviest set), and the two 3.3.0 changes (a warm-up's rep range a rung down, and a weight that didn't change left unrounded).
 
 ## Open points
 
