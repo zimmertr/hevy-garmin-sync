@@ -86,7 +86,7 @@ upstream-update:
 # Settings, Social preview: GitHub has no API for that.
 social-preview:
 	$(RUN) -u 0 $(CHROME_IMAGE) --no-sandbox --hide-scrollbars --allow-file-access-from-files \
-	  --default-background-color=0f1419ff --window-size=1280,640 \
+	  --default-background-color=0f1d33ff --window-size=1280,640 \
 	  --screenshot=/repo/docs/social-preview.png file:///repo/docs/social-preview.html
 
 # Not checks: one run by hand against TJ's own Hevy and Garmin accounts
