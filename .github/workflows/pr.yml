@@ -42,7 +42,7 @@ jobs:
   # and 0060).
   chart:
     name: Chart
-    uses: zimmertr/yggdrasil/.github/workflows/chart.yml@852911a6e271cbffe9bd792929e1a5cdbfb0ff72 # v3.2.1
+    uses: zimmertr/yggdrasil/.github/workflows/chart.yml@7965387d85559934e1f73c00ad6490f501d8972a # v3.2.2
     permissions:
       contents: read
     with:
@@ -53,7 +53,7 @@ jobs:
   # failure on any fixable Critical or High, as the release would refuse.
   docker-build:
     name: Docker Build
-    uses: zimmertr/yggdrasil/.github/workflows/docker-build.yml@852911a6e271cbffe9bd792929e1a5cdbfb0ff72 # v3.2.1
+    uses: zimmertr/yggdrasil/.github/workflows/docker-build.yml@7965387d85559934e1f73c00ad6490f501d8972a # v3.2.2
     permissions:
       contents: read
       pull-requests: write # the sticky scan comment
@@ -68,6 +68,6 @@ jobs:
   # version with a known High or Critical vulnerability.
   dependency-review:
     name: Dependency Review
-    uses: zimmertr/yggdrasil/.github/workflows/dependency-review.yml@852911a6e271cbffe9bd792929e1a5cdbfb0ff72 # v3.2.1
+    uses: zimmertr/yggdrasil/.github/workflows/dependency-review.yml@7965387d85559934e1f73c00ad6490f501d8972a # v3.2.2
     permissions:
       contents: read
