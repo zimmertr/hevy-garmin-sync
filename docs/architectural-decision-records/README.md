@@ -45,3 +45,4 @@ A new record that reverses an old one says `Supersedes NNNN` in its status line.
 | [0019](0019-each-note-starts-with-hevys-name.md) | Each set's note starts with Hevy's name for the exercise | 2026-11-17 | Accepted. Supersedes 0017 in part |
 | [0020](0020-a-weighted-carry-repeats-its-last-session.md) | A Hevy Trainer exercise logged by weight and distance or time repeats its last session | 2026-11-17 | Accepted |
 | [0021](0021-ci-takes-yggdrasil-v3.md) | CI takes yggdrasil v3: one images list, signed provenance, and the new checks | 2026-11-21 | Accepted. Supersedes 0012 in part |
+| [0022](0022-an-unofficial-companion-with-a-privacy-page.md) | The README says the app is an unofficial companion for Hevy, and a privacy page says what it reads, sends and keeps | 2026-12-08 | Accepted |

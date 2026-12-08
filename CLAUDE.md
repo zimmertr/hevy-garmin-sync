@@ -15,6 +15,7 @@ Prose lives in `docs/`. A change that makes any page untrue updates it in the sa
 | [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md) | Every variable and chart value, and where each is set |
 | [`docs/USAGE.md`](docs/USAGE.md) | What TJ sees, and what to do when it breaks |
 | [`docs/DATA.md`](docs/DATA.md) | Each upstream service, its terms, and every quirk found, dated |
+| [`docs/PRIVACY.md`](docs/PRIVACY.md) | What the app reads, where it sends it, what it keeps, and how to disconnect it |
 | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | The CI-first loop, the `make` targets, how to write tests |
 | [`docs/SBOM.md`](docs/SBOM.md) | Where each release's bill of materials is |
 | [`docs/architectural-decision-records/`](docs/architectural-decision-records/README.md) | One record per decision. The README is the index and says how to write one |
@@ -27,6 +28,7 @@ Prose lives in `docs/`. A change that makes any page untrue updates it in the sa
 - **The image and the chart are in GHCR**, under `ghcr.io/zimmertr`, pushed with each job's own token, and the chart pins the image's digest. The chart is `hevy-garmin-sync-helm`, never the image's name. Record: [0006](docs/architectural-decision-records/0006-ghcr-and-a-digest-pinned-chart.md)
 - **Every release deploys to TJ's cluster.** The release bumps the chart version in Kubernetes-Manifests `misc/hevy-garmin-sync`, and Argo CD rolls the pod. Record: [0005](docs/architectural-decision-records/0005-releases-deploy-through-the-live-folder.md)
 - **The repo is public.** No tokens, ids or personal data in code, fixtures, logs or docs. The Hevy Trainer rules are written down as findings only, not how they were found (spec D-7b).
+- **The app presents itself as an unofficial companion for Hevy**, in the README's summary, and `docs/PRIVACY.md` says what it reads, sends and keeps. A change that adds a call, a file in `DATA_DIR` or a place Hevy data goes updates that page in the same PR. Record: [0022](docs/architectural-decision-records/0022-an-unofficial-companion-with-a-privacy-page.md)
 - **Live calls need TJ's okay**, each time, and TJ runs any sign-in himself.
 - **Exercise names are data.** A wrong Garmin exercise is fixed in `src/hevy_garmin_sync/data/exercise_map.csv` (or `custom_exercise_map.csv`), never in code, and every row must name a pair in `src/hevy_garmin_sync/data/garmin_exercises.json` (spec F-51, F-54). A user's own exercise is set with `CUSTOM_EXERCISE_MAP` instead (C-11). Record: [0013](docs/architectural-decision-records/0013-custom-exercises-set-by-one-variable.md)
 
