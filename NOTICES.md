@@ -4,7 +4,7 @@ hevy-garmin-sync itself is licensed under the [MIT License](LICENSE). This file 
 
 ## Services
 
-- **Hevy** ([hevy.com](https://www.hevy.com)): the public API ([docs](https://api.hevyapp.com/docs)), used under a Hevy Pro API key, and, for Hevy Trainer, the private API the Hevy app uses. Hevy is not affiliated with this project. [docs/DATA.md](docs/DATA.md) describes both.
+- **Hevy** ([hevy.com](https://www.hevy.com)): the public API ([docs](https://developers.hevy.com/docs)), used under a Hevy Pro API key, and, for Hevy Trainer, the private API the Hevy app uses. Hevy is not affiliated with this project. [docs/DATA.md](docs/DATA.md) describes both.
 - **Garmin Connect**: Garmin's unofficial web API. Garmin is not affiliated with this project.
 
 ## Projects it learned from

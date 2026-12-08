@@ -22,6 +22,7 @@ The tests check every exercise map row against `tests/data/garmin_exercises.json
 
 - 2026-11-10, the first run (`make upstream-check`): Garmin's list matched the committed copy, 47 categories and 1,536 exercises. Hevy's spec held 14 paths under `/v1/`, and its enums are the schemas `CustomExerciseType`, `EquipmentCategory` and `MuscleGroup`, and the `type` of `PostRoutinesRequestSet`. The muscle groups and equipment were the values the test had hard-coded.
 - 2026-11-10: zimmertr/yggdrasil's workflows are `auto-merge`, `checks`, `ci-docker-build`, `ci-release`, `dependabot-auto-merge`, `docker-build`, `image-scan`, `lint`, `pr-title`, `release` and the three `terraform` ones. None compares a repo's copies with an upstream source, so this one lives here (record 0002).
+- 2026-12-07: Hevy moved its docs to developers.hevy.com, and the script its spec sat in became a 404. The check exited 2 on every run after 2026-11-16 until the move was found. The spec is now a file of its own, `https://developers.hevy.com/openapi.json`, with the same four enums and 16 paths. `make upstream-check` matched both copies once the two new paths were in Hevy's.
 
 ## Alternatives rejected
 

@@ -1,4 +1,4 @@
-"""Hevy's public API (api.hevyapp.com/docs), read with the Pro API key (spec A-1).
+"""Hevy's public API (developers.hevy.com/docs), read with the Pro API key (spec A-1).
 
 Read only: the app never writes to Hevy (S-1). Hevy's only webhook reports a
 saved workout, and nothing reports a changed routine, so the app polls. A
