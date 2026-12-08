@@ -280,28 +280,14 @@ def hevy_spec() -> dict[str, Any]:
     }
 
 
-def hevy_docs_script(spec: dict[str, Any] | None = None) -> str:
-    """Hevy's swagger-ui-init.js as swagger-ui-express writes it: the spec inside `var options`, between code."""
-    options = json.dumps({"swaggerDoc": hevy_spec() if spec is None else spec, "customOptions": {}}, indent=2)
-    return (
-        "\nwindow.onload = function() {\n"
-        "  var url = window.location.search.match(/url=([^&]+)/);\n"
-        f"  var options = {options};\n"
-        "  var spec1 = options.swaggerDoc\n"
-        "  var ui = SwaggerUIBundle({ spec: spec1, dom_id: '#swagger-ui' })\n"
-        "  window.ui = ui\n"
-        "}\n"
-    )
-
-
 class FakeUpstream:
-    """urllib's `urlopen` over Garmin's exercise list and Hevy's docs script, the two public files
+    """urllib's `urlopen` over Garmin's exercise list and Hevy's OpenAPI document, the two public files
     scripts/check_upstream.py reads."""
 
     def __init__(self) -> None:
         self.bodies: dict[str, bytes] = {
             GARMIN_URL: json.dumps(garmin_exercise_list()).encode(),
-            HEVY_URL: hevy_docs_script().encode(),
+            HEVY_URL: json.dumps(hevy_spec()).encode(),
         }
         self.requests: list[Request] = []
         self.timeouts: list[float] = []

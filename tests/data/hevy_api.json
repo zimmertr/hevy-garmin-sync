@@ -59,6 +59,9 @@
    "get",
    "put"
   ],
+  "/v1/body_measurements/{date}/image": [
+   "put"
+  ],
   "/v1/exercise_history/{exerciseTemplateId}": [
    "get"
   ],
@@ -100,6 +103,9 @@
   "/v1/workouts/{workoutId}": [
    "get",
    "put"
+  ],
+  "/v1/workouts/{workoutId}/images": [
+   "post"
   ]
  }
 }

@@ -69,16 +69,14 @@ class GarminTest(unittest.TestCase):
 
 
 class HevyTest(unittest.TestCase):
-    def test_reads_the_spec_out_of_the_docs_script(self) -> None:
-        self.assertEqual(cu.spec_from_script(fixtures.hevy_docs_script()), fixtures.hevy_spec())
-
     def test_keeps_each_path_with_its_methods_and_the_four_enums(self) -> None:
-        self.assertEqual(cu.reduce_hevy(fixtures.hevy_docs_script()), HEVY)
+        self.assertEqual(cu.reduce_hevy(json.dumps(fixtures.hevy_spec())), HEVY)
 
-    def test_a_script_without_a_spec_is_a_source_error(self) -> None:
-        for text in ("window.onload = function() {}", '"swaggerDoc": "/swagger.json"', '"swaggerDoc": {"openapi": '):
-            with self.subTest(text=text), self.assertRaisesRegex(cu.SourceError, "swaggerDoc"):
-                cu.spec_from_script(text)
+    def test_a_body_that_is_not_json_is_a_source_error(self) -> None:
+        # The first is what Hevy's docs site sends, with a 200, for a path it doesn't have.
+        for text in ('<!doctype html>\n<div id="root"></div>', '{"openapi": '):
+            with self.subTest(text=text), self.assertRaisesRegex(cu.SourceError, "Hevy's spec is not JSON"):
+                cu.reduce_hevy(text)
 
     def test_a_spec_without_paths_is_a_source_error(self) -> None:
         no_paths: tuple[object, ...] = (None, [], {})
@@ -89,13 +87,16 @@ class HevyTest(unittest.TestCase):
             else:
                 spec["paths"] = paths
             with self.subTest(paths=paths), self.assertRaisesRegex(cu.SourceError, "paths"):
-                cu.reduce_hevy(fixtures.hevy_docs_script(spec))
+                cu.reduce_hevy(json.dumps(spec))
+        for text in ("[]", "null", '"/openapi.json"'):
+            with self.subTest(text=text), self.assertRaisesRegex(cu.SourceError, "paths"):
+                cu.reduce_hevy(text)
 
     def test_a_moved_enum_says_where_the_spec_keeps_its_enums_now(self) -> None:
         spec = fixtures.hevy_spec()
         spec["components"]["schemas"]["MuscleGroups"] = spec["components"]["schemas"].pop("MuscleGroup")
         with self.assertRaises(cu.SourceError) as caught:
-            cu.reduce_hevy(fixtures.hevy_docs_script(spec))
+            cu.reduce_hevy(json.dumps(spec))
         self.assertIn("no enum at components/schemas/MuscleGroup.", str(caught.exception))
         self.assertTrue(str(caught.exception).endswith(", components/schemas/MuscleGroups"))
         self.assertIn("components/schemas/UserInfo/properties/weight_unit", str(caught.exception))
@@ -104,7 +105,7 @@ class HevyTest(unittest.TestCase):
         spec = fixtures.hevy_spec()
         spec["components"]["schemas"]["EquipmentCategory"]["enum"] = []
         with self.assertRaisesRegex(cu.SourceError, "EquipmentCategory"):
-            cu.reduce_hevy(fixtures.hevy_docs_script(spec))
+            cu.reduce_hevy(json.dumps(spec))
 
     def test_a_spec_with_no_enum_at_all_says_so(self) -> None:
         self.assertEqual(list(cu.enum_paths({"paths": {}, "tags": ["a"]})), [])
@@ -191,7 +192,7 @@ class MainTest(unittest.TestCase):
         self.upstream.fail(cu.HEVY_URL, URLError("Name or service not known"))
         code, out = self.run_main("--write")
         self.assertEqual(code, cu.UNCHECKED)
-        self.assertIn("Could not check: https://api.hevyapp.com/docs/swagger-ui-init.js could not be fetched", out)
+        self.assertIn(f"Could not check: {cu.HEVY_URL} could not be fetched", out)
         self.assertIn("Added (1):", out)
         self.assertEqual(self.garmin.read_text(encoding="utf-8"), cu.dump(GARMIN | {"CORE": ["CRUNCH"]}))
 

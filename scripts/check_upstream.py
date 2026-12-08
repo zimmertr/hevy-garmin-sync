@@ -17,7 +17,6 @@ Standard library only, so the workflow runs it without installing anything.
 import argparse
 import http.client
 import json
-import re
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager
@@ -27,7 +26,7 @@ from typing import Any, Protocol
 
 ROOT = Path(__file__).resolve().parents[1]
 GARMIN_URL = "https://connect.garmin.com/web-data/exercises/Exercises.json"
-HEVY_URL = "https://api.hevyapp.com/docs/swagger-ui-init.js"
+HEVY_URL = "https://developers.hevy.com/openapi.json"
 # Both sources are public. A request names no app, account or person, and carries no token or cookie.
 USER_AGENT = "Mozilla/5.0 (compatible; upstream-check)"
 TIMEOUT_SECONDS = 30
@@ -95,18 +94,6 @@ def reduce_garmin(text: str) -> dict[str, Any]:
     return dict(sorted(reduced.items()))
 
 
-def spec_from_script(text: str) -> dict[str, Any]:
-    """The OpenAPI document that swagger-ui-express writes into the docs page's script as `"swaggerDoc": {...}`."""
-    found = re.search(r'"swaggerDoc"\s*:\s*(?=\{)', text)
-    if found is None:
-        raise SourceError("Hevy's docs script no longer holds a swaggerDoc object")
-    try:
-        decoded: tuple[dict[str, Any], int] = json.JSONDecoder().raw_decode(text, found.end())
-    except json.JSONDecodeError as error:
-        raise SourceError(f"Hevy's swaggerDoc is not JSON: {error}") from error
-    return decoded[0]
-
-
 def enum_paths(node: Any, path: tuple[str, ...] = ()) -> Iterator[str]:
     """Where a spec defines its enums, for the error that says one of ours moved."""
     if isinstance(node, dict):
@@ -132,7 +119,12 @@ def enum_values(spec: dict[str, Any], where: tuple[str, ...]) -> list[str]:
 
 def reduce_hevy(text: str) -> dict[str, Any]:
     """Hevy's spec as each path with its methods, and the values of the enums in HEVY_ENUMS."""
-    spec = spec_from_script(text)
+    # Hevy's docs site answers a path it doesn't have with its own HTML page and a 200, so a spec
+    # that moves again shows up here, not as a failed fetch.
+    try:
+        spec = json.loads(text)
+    except ValueError as error:
+        raise SourceError(f"Hevy's spec is not JSON: {error}") from error
     try:
         paths = {path: sorted(m for m in item if m in HTTP_METHODS) for path, item in spec["paths"].items()}
     except (KeyError, TypeError, AttributeError) as error:
