@@ -36,6 +36,8 @@ I use Hevy to plan my strength training workouts and use my Garmin Fenix smartwa
 
 Hevy Garmin Sync lets you sync your Hevy routines to your Garmin smartwatch as strength workouts. That way your Garmin Connect history has accurate workout information, and your (if relevant) uploaded Strava activities contain the information that originates from both platforms.
 
+Hevy Garmin Sync is an unofficial companion for Hevy. It isn't affiliated with, sponsored by or endorsed by Hevy or Garmin.
+
 ![The status page, with the two workouts of a Hevy Trainer program on Garmin](docs/screenshot.png)
 
 <hr>
@@ -266,6 +268,7 @@ Additional documentation is available in [`./docs/`](docs/).
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every setting |
 | [docs/USAGE.md](docs/USAGE.md) | What you'll see, and what to do when it breaks |
 | [docs/DATA.md](docs/DATA.md) | What Hevy and Garmin return, and their quirks |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | What the app reads and keeps, and how to disconnect it |
 | [docs/HEVY_TRAINER_RULES.md](docs/HEVY_TRAINER_RULES.md) | How Hevy Trainer's weights are worked out |
 | [docs/CICD.md](docs/CICD.md) | How a change becomes a release |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Working on the code |
