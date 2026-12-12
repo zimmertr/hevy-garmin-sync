@@ -166,10 +166,16 @@ Nothing tells the app which Hevy version your phone runs. So with Hevy Trainer o
 | 2026-11-17 | Seal Row (Dumbbell), rep range 4-6, two warm-ups. Last session mixed: 50x6, 90x4, 70x6, after the dumbbells were mixed up mid-exercise | 50 lb, the lightest Normal Set | 50 lb, warm-ups 20 and 30 lb (#64) |
 | 2026-11-17 | Pullover (Dumbbell), last session 17.5x6, 30x6, 30x6, every set at the top of its range | 20 lb, up from the lightest set | 20 lb (#64). Hevy 3.2.8 changed this: it now keeps 30 lb, the heaviest set, and so does this app |
 | 2026-11-17 | Walking Lunge (Dumbbell), logged by weight and distance, last session 25 lbs for 25 yd on every set | 25 lbs and 25 yd on every set, filled in like a prescribed weight | 25 lbs and 25 yd |
+| 2026-12-11 | Bent Over Row (Dumbbell), rep range 4-6, two warm-ups. Last session 120x6 on all three working sets | 130 lb, warm-ups 50 and 80 lb, 4-6 on all five sets | 130 lb, warm-ups 50 and 80 lb, 4-6 on all five (#114) |
+| 2026-12-11 | Dumbbell Row, rep range 4-6. Last session 60x6 on all three sets | 70 lb | 70 lb |
+| 2026-12-11 | Chest Fly (Dumbbell), rep range 10-12. Last session 70x12, 70x12, 70x8 | 70 lb | 70 lb, no change |
+| 2026-12-11 | Preacher Curl (Dumbbell) and Single Arm Tricep Extension (Dumbbell), rep range 10-12, new to their workout with no previous sets | 0 lb | No weight |
 
 On 2026-11-10 the first run against a real account gave the same weight and warm-ups as hevy-trainer-sync, the tool these rules were first written for, on all 12 weighted exercises of a two-workout program, and the same rep range on the one logged by reps.
 
-Not yet checked against the app: a new exercise's starting weight, a deload week, an account in kilograms, a barbell exercise, an exercise logged by weight and time, the three 3.2.8 changes (the 12-20 range, its 0.60 share, and keeping the heaviest set), and the two 3.3.0 changes (a warm-up's rep range a rung down, and a weight that didn't change left unrounded).
+The checks of 2026-12-11 were made while Hevy 3.4.2 was out, newer than the rules here.
+
+Not yet checked against the app: a new exercise's starting weight from its history, a deload week, an account in kilograms, a barbell exercise, an exercise logged by weight and time, the three 3.2.8 changes (the 12-20 range, its 0.60 share, and keeping the heaviest set), and the two 3.3.0 changes (a warm-up's rep range a rung down, and a weight that didn't change left unrounded).
 
 ## Open points
 

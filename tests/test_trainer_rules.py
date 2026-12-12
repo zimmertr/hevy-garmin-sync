@@ -238,6 +238,36 @@ class MissedTargetsTest(unittest.TestCase):
         self.assertEqual((found.direction, found.weight), ("decrease", 15))
 
 
+class ElevenDecUpperTest(unittest.TestCase):
+    """The 11 Dec Upper, which the Hevy app agreed with on 2026-12-11 (#114, D-10).
+
+    Dumbbells in 10 lb steps reproduce that day's choices: 126 lb lands on 130, 63 on 70.
+    """
+
+    TENS = tr.Equipment("dumbbell", "lbs", dumbbells=tuple(range(10, 160, 10)))
+
+    def test_bent_over_row_goes_up_with_its_warm_ups_at_four_to_six(self) -> None:
+        log = sets(6, weight=50, kind="warmup") + sets(6, weight=70, kind="warmup") + sets(6, 6, 6, weight=120)
+        found = tr.next_weight([log], 3, (4, 6), 2, self.TENS, False)
+        assert found is not None
+        self.assertEqual((found.direction, found.weight, found.warmups), ("increase", 130, (50, 80)))
+        self.assertEqual(tr.warmup_rep_range((4, 6)), (4, 6))
+
+    def test_dumbbell_row_goes_up_to_the_next_pair(self) -> None:
+        found = tr.next_weight([sets(6, 6, 6, weight=60)], 3, (4, 6), 0, self.TENS, False)
+        assert found is not None
+        self.assertEqual((found.direction, found.weight), ("increase", 70))
+
+    def test_chest_fly_holds_when_one_set_falls_short(self) -> None:
+        found = tr.next_weight([sets(12, 12, 8, weight=70)], 3, (10, 12), 0, self.TENS, False)
+        assert found is not None
+        self.assertEqual((found.direction, found.weight), ("none", 70))
+
+    def test_a_new_exercise_with_no_history_gets_no_weight(self) -> None:
+        # Preacher Curl and Single Arm Tricep Extension: 10-12, no previous sets, 0 lb in the app.
+        self.assertIsNone(tr.starting_weight(None, (10, 12), 0, self.TENS))
+
+
 class RepeatTest(unittest.TestCase):
     def test_the_last_sessions_working_sets_come_back_as_they_were(self) -> None:
         log: list[dict[str, Any]] = [
