@@ -72,6 +72,14 @@
   "/v1/exercise_templates/{exerciseTemplateId}": [
    "get"
   ],
+  "/v1/pinned_notes": [
+   "get",
+   "post"
+  ],
+  "/v1/pinned_notes/{noteId}": [
+   "delete",
+   "put"
+  ],
   "/v1/routine_folders": [
    "get",
    "post"
