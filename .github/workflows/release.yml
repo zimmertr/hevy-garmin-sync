@@ -29,7 +29,7 @@ jobs:
   release:
     name: Release
     needs: test
-    uses: zimmertr/yggdrasil/.github/workflows/release.yml@e7396a859896f0b522589a11689d272ed055ae0e # v3.2.5
+    uses: zimmertr/yggdrasil/.github/workflows/release.yml@510f8cb777c74e506a078ed2337fff9c40e67c5b # v3.2.6
     permissions:
       contents: write # the tag and release
       packages: write # the image and the chart, pushed to ghcr.io/zimmertr
