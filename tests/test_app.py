@@ -108,7 +108,8 @@ class AppCase(unittest.TestCase):
 
     def service(self, name: str) -> dict[str, object]:
         """One service as the status page shows it."""
-        return next(s for s in self.app.status["services"] if s["name"] == name)
+        found: dict[str, object] = next(s for s in self.app.status["services"] if s["name"] == name)
+        return found
 
     def names(self) -> list[str]:
         return sorted(w["workoutName"] for w in self.garmin_api.workouts.values())
