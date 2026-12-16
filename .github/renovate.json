@@ -28,7 +28,8 @@
     {
       "description": "A Python minor (3.15 to 3.16) moves everything that names the version in one PR, so the image, the workflows, the Makefile, mypy and the locks never disagree. It still waits for TJ, under the preset's Python rule.",
       "matchDepNames": [
-        "python"
+        "python",
+        "mirror.gcr.io/library/python"
       ],
       "matchUpdateTypes": [
         "minor"
