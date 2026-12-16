@@ -15,8 +15,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, tzinfo
 from typing import Any
 
-# The Hevy app version these rules match (F-48a). Raise it when a newer release's rules are in.
-HEVY_COMPATIBILITY = "3.3.0"
+# The newest Hevy app version checked against these rules (F-48a). Every audit raises it, whether or not a rule changed.
+HEVY_COMPATIBILITY = "3.4.2"
 LBS_PER_KG = 2.20462
 CYCLE_WEEKS = 6
 REP_LADDER = ((4, 6), (6, 8), (8, 12), (12, 15), (15, 20), (20, 25), (25, 30))

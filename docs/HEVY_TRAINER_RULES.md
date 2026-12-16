@@ -2,7 +2,7 @@
 
 Hevy's servers send a Trainer program without weights, warm-up weights or a week number. The Hevy app works those out on the phone. This page writes down the rules this app follows to get the same answers, so the watch shows what the Hevy app shows. `src/hevy_garmin_sync/trainer_rules.py` is the code, and spec section 6 (F-40 to F-48) is the requirement.
 
-The rules match Hevy app 3.3.0, the version the status page and the startup log call Hevy Compatibility (`HEVY_COMPATIBILITY` in the code). Every new release is checked outside this repo, and a changed rule comes back as an issue (F-48, record 0018). Until a newer release's rules are in, the app warns about it (F-48a, below). A difference between the watch and the app is still worth an issue.
+The rules match Hevy app 3.4.2, the version the status page and the startup log call Hevy Compatibility (`HEVY_COMPATIBILITY` in the code). The rules last changed in 3.3.0. Every new release is checked outside this repo, and a changed rule comes back as an issue (F-48, record 0018). Each check raises Hevy Compatibility to the release it checked, whether or not a rule changed. Until a newer release is checked, the app warns about it (F-48a, below). A difference between the watch and the app is still worth an issue.
 
 ## What is read
 
