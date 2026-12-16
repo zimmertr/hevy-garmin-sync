@@ -66,6 +66,7 @@ Renovate opens the update PRs, titled `chore(deps): update ...`. `.github/renova
 - A release waits seven days before Renovate proposes it. yggdrasil's own modules don't wait, and neither does anything whose registry gives no publish date.
 - Everything below a major merges itself once the required checks pass, and that merge is a release. A major waits for TJ, and so does a Python minor (3.15 to 3.16), which can break code. Renovate moves a Python minor in one PR: the `Dockerfile`, the workflows, the `Makefile`'s `PYTHON_IMAGE`, `mypy.ini` and both locks' headers. Nothing moves by hand.
 - The `Makefile`'s images are pinned by tag and digest, as `NAME := image:tag@sha256:...`, the one form the preset's Makefile rule reads (yggdrasil record 0060). A pin without its digest never moves.
+- A Docker Hub image is pulled through `mirror.gcr.io`, Google's cache of Docker Hub, so a Docker Hub outage or rate limit doesn't fail CI. Renovate still looks it up on Docker Hub, so its publish date and its wait hold (yggdrasil record 0070).
 
 What this repo adds:
 
@@ -74,7 +75,7 @@ What this repo adds:
 | `pip-compile` reads `requirements.txt` and `requirements-dev.txt` | Renovate bumps the pin in the `.in` file and recompiles every lock that depends on it, hashes included. A pin in `requirements.in` moves both locks in one PR |
 | `pip-compile`'s `lockFileMaintenance` is off | On by default for this manager, it opens a "Refresh pip-compile outputs" PR that recompiles both locks to move every indirect pin to its newest release, with no seven-day wait. An indirect pin moves when a direct pin's update needs it, or by hand |
 | `pip_requirements` is off | It would bump a lock's pin without recompiling its hashes |
-| A Python minor is one group, `Python` | Without it each file's move is its own PR, and the image, the workflows and mypy would disagree on Python until the last one merged |
+| A Python minor is one group, `Python`, matching `python` and the mirror's `mirror.gcr.io/library/python` | Without it each file's move is its own PR, and the image, the workflows and mypy would disagree on Python until the last one merged |
 | `mypy.ini`'s `python_version` and each lock header's Python are read as `python` | No Renovate manager reads either. The header's Python is the one Renovate recompiles that lock under, so the next recompile after a Python minor runs on the new one |
 | Each row of `NOTICES.md`'s table is read as a PyPI package | `pip-compile` moves the pin and both locks but not the table, and `test_the_table_matches_requirements_in` fails a PR where they disagree. Read under the pin's own name, the row moves in the same PR |
 | `ghcr.io/zimmertr/hevy-garmin-sync` is off | `compose.yaml` runs this repo's own image. It takes the version from `.env`, so there is nothing to bump, but a bump would merge, release a new version and be proposed again, so the rule stays as a guard |
