@@ -52,8 +52,8 @@ A line about one workout starts with its name in brackets, as Garmin and the wat
 | Line | Means |
 |---|---|
 | `Sync: created 2, updated 0, deleted 0, scheduled 2, unscheduled 0, failed 0` | One per full run, and one per poll that changed something |
-| `hevy-garmin-sync 0.17.0 (Hevy compatibility 3.3.0)` | The first line: the app's version, and the Hevy app version Trainer's rules match |
-| `[Hevy Trainer] Hevy 3.3.1 is out, and the app follows Hevy 3.3.0's rules. ...` | At WARNING, once per new Hevy version: Trainer's numbers may not match the Hevy app until this app catches up, so check them against it |
+| `hevy-garmin-sync 0.18.13 (Hevy compatibility 3.4.2)` | The first line: the app's version, and the Hevy app version Trainer's rules match |
+| `[Hevy Trainer] Hevy 3.5.0 is out, and the app follows Hevy 3.4.2's rules. ...` | At WARNING, once per new Hevy version: Trainer's numbers may not match the Hevy app until this app catches up, so check them against it |
 | `Nothing changed in the last hour (60 polls)` | The app is alive and Hevy didn't change |
 | `Hevy routine folder: id 42, title 'Push Pull Legs'` | At startup, every folder, for `INCLUDE_HEVY_FOLDERS` |
 | `Hevy routine: id 1a2b3c4d, title 'Mobility'` | At startup, every routine, for `INCLUDE_HEVY_ROUTINES`. Logged only once it or `INCLUDE_HEVY_FOLDERS` is set |
