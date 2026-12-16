@@ -114,8 +114,9 @@ class LockTest(unittest.TestCase):
                     found = strings[0].search((REPO / name).read_text())
                     assert found is not None, f"Renovate reads no Python version in {name}"
                     versions[name] = found.group("currentValue")
-        dockerfile = re.search(r"^FROM mirror\.gcr\.io/library/python:(\d+\.\d+)-", (REPO / "Dockerfile").read_text(), re.M)
-        makefile = re.search(r"^PYTHON_IMAGE := mirror\.gcr\.io/library/python:(\d+\.\d+)-", (REPO / "Makefile").read_text(), re.M)
+        image = r"mirror\.gcr\.io/library/python:(\d+\.\d+)-"
+        dockerfile = re.search(rf"^FROM {image}", (REPO / "Dockerfile").read_text(), re.M)
+        makefile = re.search(rf"^PYTHON_IMAGE := {image}", (REPO / "Makefile").read_text(), re.M)
         assert dockerfile is not None and makefile is not None
         versions["Dockerfile"], versions["Makefile"] = dockerfile.group(1), makefile.group(1)
         for workflow in sorted((REPO / ".github" / "workflows").glob("*.yml")):
