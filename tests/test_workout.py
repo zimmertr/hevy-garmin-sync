@@ -23,15 +23,18 @@ WALK = "Farmer's Walk\n"
 
 
 def side_bend(*sets: Set, **kwargs: Any) -> Exercise:
-    return Exercise("Side Bend", "CORE", "SIDE_BEND", sets, **{"rest_seconds": 30} | kwargs)
+    kwargs.setdefault("rest_seconds", 30)
+    return Exercise("Side Bend", "CORE", "SIDE_BEND", sets, **kwargs)
 
 
 def crunch(*sets: Set, **kwargs: Any) -> Exercise:
-    return Exercise("Crunch", "CRUNCH", "CRUNCH", sets, **{"rest_seconds": 60} | kwargs)
+    kwargs.setdefault("rest_seconds", 60)
+    return Exercise("Crunch", "CRUNCH", "CRUNCH", sets, **kwargs)
 
 
 def plank(*sets: Set, **kwargs: Any) -> Exercise:
-    return Exercise("Plank", "PLANK", "PLANK", sets, **{"rest_seconds": 30} | kwargs)
+    kwargs.setdefault("rest_seconds", 30)
+    return Exercise("Plank", "PLANK", "PLANK", sets, **kwargs)
 
 
 def routine(*exercises: Exercise, name: str = "Hevy: Core") -> Workout:
