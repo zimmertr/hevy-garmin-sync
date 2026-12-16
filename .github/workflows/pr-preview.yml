@@ -23,7 +23,7 @@ permissions: {}
 jobs:
   preview:
     name: PR Preview
-    uses: zimmertr/yggdrasil/.github/workflows/pr-preview.yml@510f8cb777c74e506a078ed2337fff9c40e67c5b # v3.2.6
+    uses: zimmertr/yggdrasil/.github/workflows/pr-preview.yml@d631ec148cf6605e291fde149a643de02fbfcaa2 # v3.2.7
     permissions:
       contents: read
       packages: write # the preview image
