@@ -3,7 +3,7 @@
 # Hub one pulled through mirror.gcr.io (yggdrasil record 0070);
 # nothing installs on the workstation (docs/DEVELOPMENT.md).
 
-PYTHON_IMAGE := mirror.gcr.io/library/python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
+PYTHON_IMAGE := mirror.gcr.io/library/python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 TRIVY_IMAGE  := mirror.gcr.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
 HADOLINT     := mirror.gcr.io/hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d
 # The helm-unittest image yggdrasil's chart module runs (record 0060 there).
