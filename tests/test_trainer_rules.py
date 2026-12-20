@@ -266,7 +266,7 @@ class ElevenDecUpperTest(unittest.TestCase):
 
     def test_a_new_exercise_with_no_history_gets_no_weight(self) -> None:
         # Preacher Curl and Single Arm Tricep Extension: 10-12, no previous sets, 0 lb in the app.
-        self.assertIsNone(tr.starting_weight(None, (10, 12), 0, self.DEFAULTS))
+        self.assertIsNone(tr.starting_weight(None, [], 3, (10, 12), 0, self.DEFAULTS, False))
 
 
 class RepeatTest(unittest.TestCase):
@@ -348,7 +348,7 @@ class StartingWeightTest(unittest.TestCase):
         )
         for rep_range, weight in cases:
             with self.subTest(rep_range=rep_range):
-                found = tr.starting_weight(kg(100), rep_range, 0, MACHINE)
+                found = tr.starting_weight(kg(100), [], 3, rep_range, 0, MACHINE, False)
                 self.assertEqual((found.direction, found.weight) if found else None, ("new", weight))
 
     def test_the_shares_are_80_64_67_63_and_60_percent(self) -> None:
@@ -356,20 +356,79 @@ class StartingWeightTest(unittest.TestCase):
         cases = (((4, 6), 0.8), ((10, 12), 0.64), ((8, 12), 0.67), ((12, 15), 0.63), ((12, 20), 0.6))
         for rep_range, share in cases:
             with self.subTest(rep_range=rep_range):
-                found = tr.starting_weight(1, rep_range, 0, precise)
+                found = tr.starting_weight(1, [], 3, rep_range, 0, precise, False)
                 self.assertEqual(found.weight if found else None, share)
 
     def test_it_comes_with_its_warm_ups(self) -> None:
-        found = tr.starting_weight(kg(100), (8, 12), 2, DUMBBELLS)
+        found = tr.starting_weight(kg(100), [], 3, (8, 12), 2, DUMBBELLS, False)
         self.assertEqual((found.weight, found.warmups) if found else None, (70, (30, 40)))
 
     def test_no_one_rep_max_or_a_rep_range_outside_the_table_gives_nothing(self) -> None:
-        self.assertIsNone(tr.starting_weight(None, (8, 12), 0, MACHINE))
-        self.assertIsNone(tr.starting_weight(0, (8, 12), 0, MACHINE))
+        self.assertIsNone(tr.starting_weight(None, [], 3, (8, 12), 0, MACHINE, False))
+        self.assertIsNone(tr.starting_weight(0, [], 3, (8, 12), 0, MACHINE, False))
         for rep_range in ((6, 8), (3, 5), (20, 25), (10, 20)):
             with self.subTest(rep_range=rep_range):
-                self.assertIsNone(tr.starting_weight(kg(100), rep_range, 0, MACHINE))
-        self.assertIsNone(tr.starting_weight(kg(100), (8, 12), 0, tr.Equipment("dumbbell", "lbs")))
+                self.assertIsNone(tr.starting_weight(kg(100), [], 3, rep_range, 0, MACHINE, False))
+        self.assertIsNone(tr.starting_weight(kg(100), [], 3, (8, 12), 0, tr.Equipment("dumbbell", "lbs"), False))
+
+
+class LastSessionTest(unittest.TestCase):
+    """Since Hevy 3.6.0 a new exercise also starts from what its last session in any workout earns (F-46)."""
+
+    BAR = tr.Equipment("barbell", "lbs", bars=(45,), plates=(45, 25, 10, 5, 2.5))
+    # Bench Press (Barbell), 8-12: 135 lb for 12 is a one-rep max of 135 / 0.71 lb, and 67% of it loads as 125.
+    BEST = tr.one_rep_max_kg(kg(135), 12)
+
+    def start(self, last: list[dict[str, Any]], best: float | None = BEST, **given: Any) -> tr.Prescription | None:
+        args: dict[str, Any] = {"rep_range": (8, 12), "gear": self.BAR, "deload": False} | given
+        return tr.starting_weight(best, last, 3, args["rep_range"], 1, args["gear"], args["deload"])
+
+    def weight(self, found: tr.Prescription | None) -> tuple[str, float | None] | None:
+        return (found.direction, found.weight) if found else None
+
+    def test_the_one_rep_max_share_alone_without_a_last_session(self) -> None:
+        self.assertEqual(self.weight(self.start([])), ("new", 125))
+
+    def test_every_set_at_the_top_earns_five_percent_more_and_the_heavier_wins(self) -> None:
+        # 135 x 1.05 is 141.75, and the bar loads 140 on the way up.
+        found = self.start(sets(12, 12, 12, weight=135))
+        self.assertEqual((self.weight(found), found.warmups if found else None), (("new", 140), (85,)))
+
+    def test_the_one_rep_max_share_wins_when_it_is_heavier(self) -> None:
+        self.assertEqual(self.weight(self.start(sets(12, 12, 12, weight=95))), ("new", 125))
+
+    def test_a_rep_range_with_no_share_holds_the_last_sessions_weight(self) -> None:
+        # Seated Shoulder Press (Dumbbell), 6-8: a pair of 25 lb dumbbells for 7, 7, 7.
+        found = self.start(sets(7, 7, 7, weight=50), best=None, rep_range=(6, 8), gear=DUMBBELLS)
+        self.assertEqual(self.weight(found), ("new", 50))
+
+    def test_every_set_below_the_range_or_no_working_set_leaves_the_share(self) -> None:
+        for last in (sets(6, 7, 5, weight=200), sets(12, weight=200, kind="warmup")):
+            with self.subTest(last=last):
+                self.assertEqual(self.weight(self.start(last)), ("new", 125))
+        self.assertIsNone(self.start(sets(6, 7, 5, weight=200), best=None))
+
+    def test_a_weight_nothing_loads_keeps_the_first_sets(self) -> None:
+        no_dumbbells = tr.Equipment("dumbbell", "lbs")
+        found = self.start(sets(12, 12, 12, weight=40), best=None, gear=no_dumbbells)
+        self.assertEqual(self.weight(found), ("new", 40))
+
+    def test_a_deload_week_takes_sixty_percent_of_the_starting_weight(self) -> None:
+        # 60% of 140 is 84, and the nearest the bar loads is 85.
+        self.assertEqual(self.weight(self.start(sets(12, 12, 12, weight=135), deload=True)), ("deload", 85))
+        self.assertEqual(self.weight(self.start([], deload=True)), ("deload", 75))
+
+    def test_three_months_back_is_the_same_day_or_the_months_last(self) -> None:
+        zone = fixtures.ZONE
+        cases = (
+            (datetime(2026, 12, 20, 9, 30, tzinfo=zone), datetime(2026, 9, 20, 9, 30, tzinfo=zone)),
+            (datetime(2026, 5, 31, 9, 30, tzinfo=zone), datetime(2026, 2, 28, 9, 30, tzinfo=zone)),
+            (datetime(2026, 2, 15, tzinfo=zone), datetime(2025, 11, 15, tzinfo=zone)),
+            (datetime(2026, 3, 31, tzinfo=zone), datetime(2025, 12, 31, tzinfo=zone)),
+        )
+        for now, want in cases:
+            with self.subTest(now=now):
+                self.assertEqual(tr.months_before(now, 3), want)
 
 
 class RepsTest(unittest.TestCase):

@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta, tzinfo
 from typing import Any
 
 # The newest Hevy app version checked against these rules (F-48a). Every audit raises it, whether or not a rule changed.
-HEVY_COMPATIBILITY = "3.4.2"
+HEVY_COMPATIBILITY = "3.6.0"
 LBS_PER_KG = 2.20462
 CYCLE_WEEKS = 6
 REP_LADDER = ((4, 6), (6, 8), (8, 12), (12, 15), (15, 20), (20, 25), (25, 30))
@@ -369,16 +369,45 @@ def one_rep_max_kg(weight_kg: float, reps: int) -> float:
 
 
 def starting_weight(
-    best_one_rep_max_kg: float | None, rep_range: RepRange, warmup_sets: int, gear: Equipment
+    best_one_rep_max_kg: float | None,
+    last: Log,
+    set_count: int,
+    rep_range: RepRange,
+    warmup_sets: int,
+    gear: Equipment,
+    deload: bool,
 ) -> Prescription | None:
-    """The weight for an exercise this template has never logged: a share of its recent best one-rep max."""
+    """The weight for an exercise this template has never logged (F-46).
+
+    A share of its recent best one-rep max, for the rep ranges that have one.
+    Since Hevy 3.6.0, also what its last session in any workout earns by the
+    rule of `next_weight`, when that session has a working set and not every
+    one fell short of the range: the heavier of the two wins. In a deload
+    week, 60% of it.
+    """
     share = next((s for (low, high), s in STARTING_SHARES if rep_range[0] >= low and rep_range[1] <= high), None)
-    if not best_one_rep_max_kg or share is None:
-        return None
-    weight = loadable(best_one_rep_max_kg * share, gear)
+    weight = loadable(best_one_rep_max_kg * share, gear) if best_one_rep_max_kg and share is not None else None
+    sets = _working(last)
+    if sets and not all((s.get("reps") or 0) < rep_range[0] for s in sets):
+        earned = next_weight([last], set_count, rep_range, 0, gear, deload=False)
+        # A session no weight the equipment can load fits keeps its first set's weight.
+        found = earned.weight if earned else in_unit(float(sets[0].get("weight_kg") or 0), gear.unit)
+        weight = max(found or 0.0, weight or 0.0)
     if weight is None:
         return None
-    return Prescription("new", weight, gear.unit, warmups(weight, warmup_sets, gear))
+    direction = "new"
+    if deload:
+        weight = loadable(to_kg(weight, gear.unit) * DELOAD_SHARE, gear) or weight
+        direction = "deload"
+    return Prescription(direction, weight, gear.unit, warmups(weight, warmup_sets, gear))
+
+
+def months_before(moment: datetime, months: int) -> datetime:
+    """The same local time `months` calendar months earlier, on the month's last day when it is shorter."""
+    month = moment.month - 1 - months
+    year, month = moment.year + month // 12, month % 12 + 1
+    following = date(year + month // 12, month % 12 + 1, 1)
+    return moment.replace(year=year, month=month, day=min(moment.day, (following - timedelta(days=1)).day))
 
 
 # The next rep range, for exercises logged by reps alone (F-45)

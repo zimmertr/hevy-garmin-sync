@@ -2,7 +2,7 @@
 
 Hevy's servers send a Trainer program without weights, warm-up weights or a week number. The Hevy app works those out on the phone. This page writes down the rules this app follows to get the same answers, so the watch shows what the Hevy app shows. `src/hevy_garmin_sync/trainer_rules.py` is the code, and spec section 6 (F-40 to F-48) is the requirement.
 
-The rules match Hevy app 3.4.2, the version the status page and the startup log call Hevy Compatibility (`HEVY_COMPATIBILITY` in the code). The rules last changed in 3.3.0. Every new release is checked outside this repo, and a changed rule comes back as an issue (F-48, record 0018). Each check raises Hevy Compatibility to the release it checked, whether or not a rule changed. Until a newer release is checked, the app warns about it (F-48a, below). A difference between the watch and the app is still worth an issue.
+The rules match Hevy app 3.6.0, the version the status page and the startup log call Hevy Compatibility (`HEVY_COMPATIBILITY` in the code). The rules last changed in 3.6.0. Every new release is checked outside this repo, and a changed rule comes back as an issue (F-48, record 0018). Each check raises Hevy Compatibility to the release it checked, whether or not a rule changed. Until a newer release is checked, the app warns about it (F-48a, below). A difference between the watch and the app is still worth an issue.
 
 ## What is read
 
@@ -14,7 +14,7 @@ The rules match Hevy app 3.4.2, the version the status page and the startup log 
 | Hevy's private API | `GET /exercise_template_units` | The exercises the user logs in the other unit: a row per exercise, with `exercise_template_id` and `weight_unit` |
 | Hevy's private API | `GET /user_workouts_paged` | Logged workouts since the program began, each with its `trainer_workout_template_id` |
 | Hevy's public API | `GET /v1/exercise_templates` | Each exercise's `type` and `equipment`. The equipment matched Hevy Trainer's own value for all 447 exercises compared on 2026-11-10 |
-| Hevy's public API | `GET /v1/exercise_history/{id}` | The last twelve months of one exercise, only for an exercise new to its workout |
+| Hevy's public API | `GET /v1/exercise_history/{id}` | The last twelve months of one exercise, only for an exercise new to its workout: its one-rep max and, since 3.6.0, its last session |
 | Hevy's public API | `GET /v1/workouts/events` | Whether a workout was saved, edited or deleted since the last poll |
 
 The program and the events are read on every poll. The exercise templates are read once, on first use, and a template made later is read by itself (D-11c). An exercise's history is read only for an exercise new to its workout, once until the logged workouts are next read (F-46). The preferences, the units and the logged workouts are read at startup, at local midnight, after a workout event, at a manual sync (W-3), and when a new program begins.
@@ -53,7 +53,7 @@ Only sets of type `normal` count as working sets. A missing rep count or weight 
 4. Every working set below the bottom of the rep range: base × 0.95.
 5. Anything else: no change.
 6. A weight that moved is rounded to a weight the user can load (below), in the exercise's unit. Since 3.3.0 a weight that didn't change is the previous weight as it was lifted, and nothing rounds it.
-7. In a deload week the result is then multiplied by 0.6 and rounded to the nearest loadable weight.
+7. In a deload week the result is then multiplied by 0.6 and rounded to the nearest loadable weight. A new exercise's starting weight (below) is lightened the same way.
 
 Weights change only after a logged session, never just because the week turned. The deload multiplier is the exception: it follows the week.
 
@@ -115,9 +115,11 @@ For an exercise logged by reps alone, the rep range moves along this ladder:
 
 ## A new exercise
 
-An exercise with no previous session in its template (after a rotation, say) starts from the user's best estimated one-rep max for that exercise.
+An exercise with no previous session in its template (after a rotation, say) starts from two things: a share of the user's best estimated one-rep max for that exercise, and, since 3.6.0, what its last session in any workout earns. The heavier wins.
 
-- Only exercises logged by weight and reps get a starting weight.
+### The one-rep max share
+
+- Only exercises logged by weight and reps have a one-rep max share.
 - A set's estimated one-rep max is its weight divided by the factor for its reps:
 
 | Reps | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -145,7 +147,19 @@ An exercise with no previous session in its template (after a rotation, say) sta
 | 12 to 20 | 0.60 |
 | anything else | no weight |
 
-- The result is rounded to the nearest loadable weight, and warm-ups follow from it.
+- The result is rounded to the nearest loadable weight.
+
+### The last session, since 3.6.0
+
+- The last session is the newest workout of the last 3 calendar months that holds the exercise, in any workout: another Trainer workout, a routine or an empty one. 3 calendar months before 20 December is 20 September, and before 31 May it is 28 February. A workout logged in a deload week of the program doesn't count. A workout holding only warm-ups of it does, and then gives nothing.
+- With a Normal Set in it, and not every Normal Set below the bottom of the rep range, it earns a weight by the rule of the next weight (above, steps 1 to 6), with this workout's set count. When no weight the equipment can load fits, it earns its first Normal Set's weight.
+- Exercises logged by weight and reps, and weighted bodyweight exercises, which have no one-rep max share, look at it.
+
+The starting weight is the heavier of the two, or the one there is. With neither, no weight. Warm-ups follow from it, and in a deload week it is lightened like any other weight.
+
+For example - Bench Press (Barbell) is new to Upper, with a rep range of 8-12 and 3 sets, and was done 2 weeks ago in a routine: 3 sets of 12 at 135 lb. The one-rep max share is 0.67 × 135 / 0.71, 127 lb, which the bar loads as 125. The last session reached the top on every set, so it earns 135 × 1.05 = 141.75, which the bar loads as 140 on the way up. The starting weight is 140 lb, and 85 lb in a deload week. Until 3.6.0 it was 125 lb.
+
+For example - Seated Shoulder Press (Dumbbell) is new to Upper with a rep range of 6-8, and last week it was 3 sets of 7 with a pair of 25 lb dumbbells. No share covers 6-8, and the session holds its weight, so the starting weight is 50 lb. Until 3.6.0 it got no weight.
 
 ## A newer Hevy app
 
@@ -173,10 +187,11 @@ Nothing tells the app which Hevy version your phone runs. So with Hevy Trainer o
 
 On 2026-11-10 the first run against a real account gave the same weight and warm-ups as hevy-trainer-sync, the tool these rules were first written for, on all 12 weighted exercises of a two-workout program, and the same rep range on the one logged by reps.
 
-The checks of 2026-12-11 were made while Hevy 3.4.2 was out, newer than the rules here.
+The checks of 2026-12-11 were made while Hevy 3.4.2 was out, newer than the rules here then.
 
-Not yet checked against the app: a new exercise's starting weight from its history, a deload week, an account in kilograms, a barbell exercise, an exercise logged by weight and time, the three 3.2.8 changes (the 12-20 range, its 0.60 share, and keeping the heaviest set), and the two 3.3.0 changes (a warm-up's rep range a rung down, and a weight that didn't change left unrounded).
+Not yet checked against the app: a new exercise's starting weight from its history, a deload week, an account in kilograms, a barbell exercise, an exercise logged by weight and time, the three 3.2.8 changes (the 12-20 range, its 0.60 share, and keeping the heaviest set), the two 3.3.0 changes (a warm-up's rep range a rung down, and a weight that didn't change left unrounded), and the 3.6.0 change (a new exercise's last session in any workout).
 
 ## Open points
 
-- **The 3 and 12 month windows** are taken as the last 91 and 365 days. The exact day counts are not confirmed.
+- **The 3 and 12 month windows** of the one-rep max are taken as the last 91 and 365 days. The exact day counts are not confirmed. The last session's window is 3 calendar months.
+- **An exercise done twice in one workout** is one last session here, with every set of both. The Hevy app takes the first time only, so such a session can start a little differently.
