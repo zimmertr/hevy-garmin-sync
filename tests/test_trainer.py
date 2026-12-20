@@ -554,7 +554,11 @@ class NoPrescriptionTest(TrainerCase):
                 "Trainer plans no weight or rep range",
                 "Trainer plans no weight or rep range for it",
             ),
-            (trainer_exercise("T-DIP"), "not logged in this workout yet", "it has not been logged in this workout yet"),
+            (
+                trainer_exercise("T-DIP"),
+                "new to this workout, nothing gives it a starting weight",
+                "it is new to this workout and nothing gives it a starting weight",
+            ),
         ]
         for exercise, said_why, page_why in cases:
             with self.subTest(reason=said_why, exercise=exercise["exercise_template_id"]):
@@ -678,9 +682,11 @@ class NewExerciseTest(TrainerCase):
         self.private.workouts = []
         self.one(trainer_exercise("T-BENCH", warmups=1, rep_range=(4, 6)))
 
-    def lifted(self, kilograms: float, reps: int, days_ago: int | None, set_type: str = "normal") -> dict[str, Any]:
+    def lifted(
+        self, kilograms: float, reps: int, days_ago: int | None, set_type: str = "normal", **fields: Any
+    ) -> dict[str, Any]:
         when = None if days_ago is None else (self.now - timedelta(days=days_ago)).astimezone(UTC).isoformat()
-        return fixtures.hevy_history_set(kilograms, reps, when, set_type)
+        return fixtures.hevy_history_set(kilograms, reps, when, set_type, **fields)
 
     def test_the_weight_is_a_share_of_the_best_one_rep_max_of_the_last_three_months(self) -> None:
         # 100 kg for 5 is a one-rep max of 100 / 0.89 kg; 80% of that is 198.17 lb, and the bar loads 200.
@@ -726,6 +732,43 @@ class NewExerciseTest(TrainerCase):
         self.one(trainer_exercise("T-BENCH", rep_range=(20, 25)))
         self.public.history["T-BENCH"] = [self.lifted(100, 5, 30)]
         self.assertIn("nothing gives it a starting weight", self.said()[0])
+
+    def test_since_3_6_0_its_last_session_in_any_workout_earns_the_next_weight(self) -> None:
+        # A routine 20 days ago, 135 lb for 6 on every set of 4-6: 5% more is 141.75, which the bar loads as
+        # 140. The one-rep max share is 80% of 135 / 0.86, 125 on the bar, so 140 wins (F-46).
+        self.public.history["T-BENCH"] = [self.lifted(135 / LB, 6, 20, workout_id="w-routine")] * 3
+        self.assertEqual(self.said(), ["Bench Press (Barbell): 140 lbs, new exercise, warm-ups 85"])
+
+    def test_the_newest_session_counts_and_its_warm_ups_choose_it(self) -> None:
+        self.public.history["T-BENCH"] = [
+            *[self.lifted(135 / LB, 6, 20, workout_id="w-older")] * 3,
+            self.lifted(135 / LB, 6, 5, "warmup", workout_id="w-newer"),
+        ]
+        self.assertEqual(self.said(), ["Bench Press (Barbell): 125 lbs, new exercise, warm-ups 75"])
+
+    def test_a_session_older_than_three_months_or_in_a_deload_week_leaves_the_share(self) -> None:
+        # Three calendar months before 6 Nov is 6 Aug, 92 days: 95 days ago is out, and so is the 91-day one-rep max.
+        self.public.history["T-BENCH"] = [self.lifted(135 / LB, 6, 95)] * 3
+        self.assertEqual(self.said(), ["Bench Press (Barbell): 125 lbs, new exercise, warm-ups 75"])
+        # With deloads on, 7 days ago was the deload week 7.
+        self.one(trainer_exercise("T-BENCH", warmups=1, rep_range=(4, 6)), deloads_enabled=True)
+        self.public.history["T-BENCH"] = [self.lifted(135 / LB, 6, 7)] * 3
+        self.assertEqual(self.said(), ["Bench Press (Barbell): 125 lbs, new exercise, warm-ups 75"])
+
+    def test_in_a_deload_week_a_new_exercise_takes_sixty_percent(self) -> None:
+        self.one(trainer_exercise("T-BENCH", warmups=1, rep_range=(4, 6)), deloads_enabled=True)
+        self.now = WEEK_8 - timedelta(days=7)
+        self.public.history["T-BENCH"] = [self.lifted(135 / LB, 6, 20)] * 3
+        # 60% of 140 is 84, and the bar loads 85.
+        self.assertEqual(self.said(), ["Bench Press (Barbell): 85 lbs, deload week, warm-ups 50"])
+
+    def test_a_weighted_bodyweight_exercise_starts_from_its_last_session(self) -> None:
+        dip = hevy_template("T-DIP", "Dip (Weighted)", type="bodyweight_weighted", equipment="machine")
+        self.public.templates.append(dip)
+        self.one(trainer_exercise("T-DIP"))
+        self.public.history["T-DIP"] = [self.lifted(20 / LB, 12, 10, template_id="T-DIP")] * 3
+        # Every set at the top of 10-12: 21 lb, and the machine steps up to 25.
+        self.assertEqual(self.said(), ["Dip (Weighted): 25 lbs, new exercise"])
 
     def test_once_the_exercise_is_logged_in_this_workout_its_history_is_not_asked_for(self) -> None:
         self.log(TUESDAY, {"T-BENCH": [logged_set(135, 6)] * 3})

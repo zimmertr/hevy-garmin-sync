@@ -32,6 +32,7 @@ _WEIGHT_TYPES = ("weight_reps", *WEIGHTED_BODYWEIGHT)
 # Logged by weight and distance, or weight and time: the Hevy app repeats the last session (F-46a).
 _REPEATED_TYPES = ("short_distance_weight", "weight_duration")
 _ONE_REP_MAX_WINDOWS_DAYS = (91, 365)  # the last 3 months, else the last 12 (F-46)
+_LAST_SESSION_MONTHS = 3  # since Hevy 3.6.0, a new exercise looks this far back for its last session (F-46)
 # How a prescription compares with the last session, in the words the log uses.
 _DIRECTIONS = {
     "increase": "up",
@@ -124,7 +125,7 @@ class Trainer:
         self._overrides: dict[str, str] = {}
         self._workouts: list[Json] = []
         self._workouts_since: datetime | None = None
-        self._best: dict[str, float | None] = {}
+        self._histories: dict[str, list[Json]] = {}  # an exercise new to its workout: its last 12 months (F-46)
         self._said: dict[str, str] = {}
         self._no_program_said = False
         self._no_next_said = False
@@ -166,6 +167,9 @@ class Trainer:
         def week_of(moment: datetime) -> int:
             return rules.program_week(created, moment, first_weekday, zone)
 
+        def in_deload(moment: datetime) -> bool:
+            return rules.is_deload_week(week_of(moment), deloads)
+
         week = week_of(now)
         label = f"(C{rules.cycle(week, deloads)}-W{rules.week_of_cycle(week, deloads)})"
         deload = rules.is_deload_week(week, deloads)
@@ -190,11 +194,11 @@ class Trainer:
             )
             if any(started.astimezone(zone).date() >= this_week for started, _ in sessions):
                 done.add(template_id)  # logged this week: the calendar rule when Hevy names no next workout (F-33)
-            history = [logged for started, logged in sessions if not rules.is_deload_week(week_of(started), deloads)]
+            history = [logged for started, logged in sessions if not in_deload(started)]
             title = f"{template_name(template)} {label}"
             name = f"Hevy/Trainer: {title}"  # as Garmin and the watch show it, which each exercise's line starts with
             exercises = tuple(
-                self._exercise(template_id, name, planned, history, deload, now)
+                self._exercise(template_id, name, planned, history, deload, in_deload, now)
                 for planned in sorted(template.get("exercises") or [], key=lambda e: e.get("index") or 0)
             )
             workouts.append(Workout(TRAINER, template_id, name, exercises, title=title))
@@ -237,10 +241,17 @@ class Trainer:
         self._overrides = _units(overrides)
         self._workouts = self._private.workouts_since(str(self._user.get("username") or ""), program_created)
         self._workouts_since = program_created
-        self._best = {}
+        self._histories = {}
 
     def _exercise(
-        self, template_id: str, workout: str, planned: Json, history: list[Json], deload: bool, now: datetime
+        self,
+        template_id: str,
+        workout: str,
+        planned: Json,
+        history: list[Json],
+        deload: bool,
+        in_deload: Callable[[datetime], bool],
+        now: datetime,
     ) -> Exercise:
         exercise_id = str(planned.get("exercise_template_id") or "")
         details = self._public.template(exercise_id) or {}
@@ -252,7 +263,7 @@ class Trainer:
             rep_range = (int(bounds["start"]), int(bounds["end"]))
 
         prescription, (why_not, said_why) = self._prescribe(
-            exercise_id, details, planned, rep_range, history, deload, now
+            exercise_id, details, planned, rep_range, history, deload, in_deload, now
         )
         self._say(template_id, exercise_id, f"[{workout}] {title}", prescription, said_why)
         if details.get("type") in _REPEATED_TYPES:
@@ -300,6 +311,7 @@ class Trainer:
         rep_range: RepRange | None,
         history: list[Json],
         deload: bool,
+        in_deload: Callable[[datetime], bool],
         now: datetime,
     ) -> tuple[Prescription | None, Why]:
         """Trainer's prescription for one exercise, or None and the reason there is none (F-46a)."""
@@ -342,33 +354,20 @@ class Trainer:
         if logs:
             found = rules.next_weight(logs, set_count, rep_range, warmups, gear, deload)
             return found, _NO_REASON if found else _NO_WORKING_SET
-        if kind != "weight_reps":
-            return None, _NOT_LOGGED
-        found = rules.starting_weight(self._best_one_rep_max(exercise_id, now), rep_range, warmups, gear)
+        # New to this workout: a share of the one-rep max, which only weight and reps have, and since Hevy 3.6.0
+        # what its last session in any workout earns (F-46).
+        rows = self._history(exercise_id, now)
+        best = _best_one_rep_max(rows, now) if kind == "weight_reps" else None
+        last = _last_session(rows, rules.months_before(now, _LAST_SESSION_MONTHS), in_deload)
+        found = rules.starting_weight(best, last, set_count, rep_range, warmups, gear, deload)
         return found, _NO_REASON if found else _NO_START
 
-    def _best_one_rep_max(self, exercise_id: str, now: datetime) -> float | None:
-        """The best estimated one-rep max over the last 3 months, else the last 12, in kilograms (F-46).
-
-        One call to the public exercise history per exercise, kept until the
-        next logged workout.
-        """
-        if exercise_id not in self._best:
+    def _history(self, exercise_id: str, now: datetime) -> list[Json]:
+        """The exercise's sets of the last 12 months: one call per exercise, kept until the next logged workout."""
+        if exercise_id not in self._histories:
             longest = timedelta(days=max(_ONE_REP_MAX_WINDOWS_DAYS))
-            history = self._public.exercise_history(exercise_id, now - longest, now)
-            best = None
-            for days in _ONE_REP_MAX_WINDOWS_DAYS:
-                since = now - timedelta(days=days)
-                estimates = [
-                    rules.one_rep_max_kg(float(s.get("weight_kg") or 0), int(s.get("reps") or 0))
-                    for s in history
-                    if s.get("set_type") != "warmup" and (parse_time(s.get("workout_start_time")) or since) >= since
-                ]
-                best = max(estimates, default=0.0) or None
-                if best:
-                    break
-            self._best[exercise_id] = best
-        return self._best[exercise_id]
+            self._histories[exercise_id] = self._public.exercise_history(exercise_id, now - longest, now)
+        return self._histories[exercise_id]
 
     def _say(self, template_id: str, exercise_id: str, said: str, found: Prescription | None, why_not: str) -> None:
         """Log each exercise's prescription at INFO when it is first worked out and whenever it changes (O-3).
@@ -390,3 +389,35 @@ class Trainer:
         if self._said.get(key) != text:
             self._said[key] = text
             log.info("%s", text)
+
+
+def _best_one_rep_max(rows: list[Json], now: datetime) -> float | None:
+    """The best estimated one-rep max over the last 3 months, else the last 12, in kilograms (F-46)."""
+    best = None
+    for days in _ONE_REP_MAX_WINDOWS_DAYS:
+        since = now - timedelta(days=days)
+        estimates = [
+            rules.one_rep_max_kg(float(s.get("weight_kg") or 0), int(s.get("reps") or 0))
+            for s in rows
+            if s.get("set_type") != "warmup" and (parse_time(s.get("workout_start_time")) or since) >= since
+        ]
+        best = max(estimates, default=0.0) or None
+        if best:
+            break
+    return best
+
+
+def _last_session(rows: list[Json], since: datetime, in_deload: Callable[[datetime], bool]) -> list[Json]:
+    """The sets of the newest workout since `since` that holds the exercise, a deload week's left out (F-46).
+
+    Warm-ups count toward choosing it, as the Hevy app counts any workout that
+    holds the exercise. An exercise done twice in one workout is one session.
+    """
+    sessions: dict[str, tuple[datetime, list[Json]]] = {}
+    for row in rows:
+        started = parse_time(row.get("workout_start_time"))
+        if started is None or started < since or in_deload(started):
+            continue
+        session = sessions.setdefault(str(row.get("workout_id") or ""), (started, []))
+        session[1].append({"type": row.get("set_type"), "reps": row.get("reps"), "weight_kg": row.get("weight_kg")})
+    return max(sessions.values(), key=lambda session: session[0], default=(since, []))[1]
