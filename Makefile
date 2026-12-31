@@ -4,7 +4,7 @@
 # nothing installs on the workstation (docs/DEVELOPMENT.md).
 
 PYTHON_IMAGE := mirror.gcr.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
-TRIVY_IMAGE  := mirror.gcr.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+TRIVY_IMAGE  := mirror.gcr.io/aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 HADOLINT     := mirror.gcr.io/hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569
 # The helm-unittest image yggdrasil's chart module runs (record 0060 there).
 # It carries Helm too, so the lint and render below use it as well.
