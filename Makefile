@@ -5,7 +5,7 @@
 
 PYTHON_IMAGE := mirror.gcr.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 TRIVY_IMAGE  := mirror.gcr.io/aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-HADOLINT     := mirror.gcr.io/hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569
+HADOLINT     := mirror.gcr.io/hadolint/hadolint:v2.20.0@sha256:7e7f666cce0dbb21a0e4b0fea3de46ad2bb721202c45ec6653412292fce94d42
 # The helm-unittest image yggdrasil's chart module runs (record 0060 there).
 # It carries Helm too, so the lint and render below use it as well.
 HELM_UNITTEST := mirror.gcr.io/helmunittest/helm-unittest:4.3.2-1.3.0@sha256:417b0cd795f7448a0489d4434997b032074a8c89268abc35f37a334621dd224e
